@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.scripting.compiler.plugin.impl
 
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.util.Disposer
+import org.jetbrains.kotlin.cli.FrontendConfigurationKeys
 import org.jetbrains.kotlin.cli.common.arguments.*
 import org.jetbrains.kotlin.cli.common.checkPluginsArguments
 import org.jetbrains.kotlin.cli.common.messages.CompilerMessageSeverity
@@ -156,7 +157,14 @@ fun CompilerConfiguration.updateWithCompilerOptions(
 
     processPluginsCommandLine(compilerArguments)
 
+    val parseTreeKind = get(FrontendConfigurationKeys.PARSE_TREE_KIND)
+
     setupCommonArguments(compilerArguments)
+
+    // setupCommonArguments defaults to light tree when the parser option is absent.
+    if (parseTreeKind != null && compilerArguments.explicitArguments.keys.none { it.argument.value == "-Xuse-kmp-parser" }) {
+        put(FrontendConfigurationKeys.PARSE_TREE_KIND, parseTreeKind)
+    }
 
     setupJvmSpecificArguments(compilerArguments)
 
