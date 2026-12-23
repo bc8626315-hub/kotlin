@@ -57,6 +57,8 @@ projectTests {
     testData(kgpProject, "src/common/kotlin/org/jetbrains/kotlin/gradle/internal/UnsupportedKotlinLanguageVersionsMetadata.kt")
 
     testTask {
+        // The test reads the generator's output directories as test data
+        mustRunAfter(generateGradleOptions)
         systemProperty("kgpApiSrcDir", kgpApiDir.asFile.absolutePath)
         systemProperty("kgpSrcDir", kgpDir.asFile.absolutePath)
     }

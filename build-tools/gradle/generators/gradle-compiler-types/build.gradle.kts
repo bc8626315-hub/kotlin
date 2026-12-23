@@ -46,6 +46,8 @@ projectTests {
     testData(projectWithTypes, "src/generated/kotlin")
 
     testTask {
+        // The test reads the generator's output directory as test data
+        mustRunAfter(generateGradleCompilerTypes)
         systemProperty("generatedTypesDir", generatedTypesDir.asFile.absolutePath)
     }
 }
