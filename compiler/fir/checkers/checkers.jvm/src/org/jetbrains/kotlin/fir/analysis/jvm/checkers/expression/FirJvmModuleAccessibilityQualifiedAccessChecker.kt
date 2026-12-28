@@ -7,7 +7,6 @@ package org.jetbrains.kotlin.fir.analysis.jvm.checkers.expression
 
 import com.intellij.openapi.vfs.VirtualFile
 import org.jetbrains.kotlin.KtInMemoryTextSourceFile
-import org.jetbrains.kotlin.KtPsiSourceFile
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.diagnostics.reportOn
 import org.jetbrains.kotlin.fir.FirElement
@@ -33,8 +32,6 @@ import org.jetbrains.kotlin.load.kotlin.KotlinJvmBinaryClass
 import org.jetbrains.kotlin.load.kotlin.KotlinJvmBinarySourceElement
 import org.jetbrains.kotlin.load.kotlin.VirtualFileKotlinClass
 import org.jetbrains.kotlin.name.FqName
-import org.jetbrains.kotlin.psi.KtFile
-import org.jetbrains.kotlin.psi.analysisContext
 import org.jetbrains.kotlin.resolve.jvm.modules.JavaModuleResolver
 import org.jetbrains.kotlin.resolve.jvm.modules.JavaModuleResolver.AccessError
 
@@ -108,11 +105,6 @@ object FirJvmModuleAccessibilityQualifiedAccessChecker : FirQualifiedAccessExpre
     ) {
         val resolver = context.session.javaModuleResolverProvider.javaModuleResolver
         val diagnostic = when (val sourceFile = context.containingFileSymbol?.sourceFile) {
-            is KtPsiSourceFile -> checkByFile(
-                (sourceFile.psiFile as? KtFile)?.analysisContext?.containingFile?.virtualFile
-                    ?: sourceFile.psiFile.originalFile.virtualFile,
-                resolver,
-            )
             // In-memory sources (REPL snippets, scripts given as text) belong to no module root
             is KtInMemoryTextSourceFile, null -> checkByFile(null, resolver)
             else -> when (val path = sourceFile.path) {
