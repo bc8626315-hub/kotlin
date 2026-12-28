@@ -14,6 +14,7 @@ dependencies {
     implementation(project(":kotlin-assignment-compiler-plugin.k2"))
     implementation(project(":kotlin-scripting-common"))
     implementation(project(":kotlin-scripting-compiler"))
+    implementation(project(":kotlin-scripting-compiler-psi"))
     implementation(project(":kotlin-scripting-jvm"))
 
     implementation(intellijCore())
