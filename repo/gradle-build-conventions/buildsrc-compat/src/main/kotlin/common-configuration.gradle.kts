@@ -3,6 +3,7 @@ import org.gradle.api.attributes.Category
 import org.gradle.api.attributes.DocsType
 import org.gradle.api.attributes.LibraryElements
 import org.gradle.api.attributes.Usage
+import org.gradle.api.artifacts.ProjectDependency
 import org.gradle.api.internal.file.collections.DefaultConfigurableFileCollection
 import org.jetbrains.kotlin.buildtools.api.ExperimentalBuildToolsApi
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
@@ -560,5 +561,63 @@ fun Project.configureJarEntryCompression() {
             ZipEntryCompression.DEFLATED
         else
             ZipEntryCompression.STORED
+    }
+}
+
+// T5 step P1: report of declared IntelliJ/PSI platform dependencies in platform-free modules, compared with
+// repo/platform-dependencies-allowlist.txt (the allowlist may only shrink). Report only, never fails the build.
+// Run `./gradlew reportPlatformDependencies` to check all modules; see compiler/java-direct/implDocs/T5_PLAN.md.
+run {
+    val projectPath = project.path
+    val inScope = projectPath.startsWith(":kotlin-scripting") ||
+            listOf(":compiler", ":core", ":plugins:scripting", ":analysis").any { projectPath == it || projectPath.startsWith("$it:") }
+    if (!inScope) return@run
+
+    val forbiddenPlatformProjects = setOf(
+        ":dependencies:intellij-core",
+        ":compiler:psi:psi-api",
+        ":compiler:psi:psi-impl",
+        ":compiler:psi:psi-utils",
+        ":compiler:frontend.common-psi",
+        ":compiler:fir:raw-fir:psi2fir",
+    )
+    // `<project path> <configuration> <forbidden dependency>` lines, captured at configuration time
+    val declaredPlatformDependencies = sortedSetOf<String>()
+    afterEvaluate {
+        if (configurations.findByName("compileClasspath") == null) return@afterEvaluate
+        for (configurationName in listOf("compileOnly", "api", "implementation")) {
+            val configuration = configurations.findByName(configurationName) ?: continue
+            for (dependency in configuration.allDependencies.withType<ProjectDependency>()) {
+                if (dependency.path in forbiddenPlatformProjects) {
+                    declaredPlatformDependencies.add("$projectPath $configurationName ${dependency.path}")
+                }
+            }
+        }
+    }
+
+    val allowlistFile = rootDir.resolve("repo/platform-dependencies-allowlist.txt")
+    val reportFile = layout.buildDirectory.file("reports/platform-dependencies.txt")
+    tasks.register("reportPlatformDependencies") {
+        group = "verification"
+        description = "Reports the declared IntelliJ core and PSI dependencies of this module that are not in the allowlist"
+        inputs.file(allowlistFile).optional()
+        doLast {
+            val allowlist = if (allowlistFile.exists()) {
+                allowlistFile.readLines().map(String::trim)
+                    .filter { it.isNotEmpty() && !it.startsWith("#") && it.substringBefore(' ') == projectPath }
+                    .toSet()
+            } else {
+                emptySet()
+            }
+            val file = reportFile.get().asFile
+            file.parentFile.mkdirs()
+            file.writeText(declaredPlatformDependencies.joinToString("") { "$it\n" })
+            for (entry in declaredPlatformDependencies) {
+                if (entry !in allowlist) logger.lifecycle("new forbidden dependency: $entry")
+            }
+            for (entry in allowlist) {
+                if (entry !in declaredPlatformDependencies) logger.lifecycle("stale allowlist entry (remove it): $entry")
+            }
+        }
     }
 }
