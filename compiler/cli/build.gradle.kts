@@ -30,6 +30,8 @@ dependencies {
     implementation(project(":wasm:wasm.config"))
     implementation(project(":wasm:wasm.frontend"))
     api(project(":compiler:incremental-compilation-klib:api"))
+    // The PSI parse tree kind (CliPsiSupport); remove together with the module when the CLI drops PSI
+    runtimeOnly(project(":compiler:cli:cli-psi"))
 
     compileOnly(toolsJarApi())
     compileOnly(intellijCore())
