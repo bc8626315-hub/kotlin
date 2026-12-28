@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.backend.jvm.intrinsics
 
-import com.intellij.psi.tree.IElementType
 import org.jetbrains.kotlin.backend.jvm.codegen.*
 import org.jetbrains.kotlin.ir.declarations.isInlineClass
 import org.jetbrains.kotlin.backend.jvm.mapping.mapTypeAsDeclaration
@@ -48,7 +47,7 @@ class ExplicitEquals : IntrinsicMethod() {
     }
 }
 
-class Equals(val operator: IElementType) : IntrinsicMethod() {
+class Equals(val operator: ComparisonOperator) : IntrinsicMethod() {
 
     private class BooleanNullCheck(val expression: IrFunctionAccessExpression, val value: PromisedValue) : BooleanValue(value.codegen) {
         override fun jumpIfFalse(target: Label) {
