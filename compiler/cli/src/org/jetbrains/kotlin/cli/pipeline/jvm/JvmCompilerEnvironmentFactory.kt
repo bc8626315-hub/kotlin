@@ -129,8 +129,7 @@ class JvmCompilerEnvironmentFactory(
 
     /**
      * Registers the compiler plugins and applies their configuration updates, through the project environment if a plugin needs
-     * the project. The plugin disposables are disposed with this factory, unless an earlier caller (such as the script pipeline)
-     * registered the plugins.
+     * the project. The plugin disposables are disposed with this factory only if the compilation has not registered the plugins.
      */
     fun applyPluginConfigurationUpdates() {
         if (!configuration.tryApplyPluginConfigurationUpdates(open(disposable))) {

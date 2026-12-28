@@ -74,6 +74,9 @@ private val PLUGIN_CONFIGURATION_UPDATES_APPLIED: CompilerConfigurationKey<Boole
  * Runs the compiler plugin registrars once for this configuration and its copies. The first call makes [parentDisposable] the owner
  * of the plugin disposables, including those registered before a failing registrar. Later calls return the storage, or fail without
  * running the registrars if the registration failed.
+ *
+ * The code that owns the compilation (the configuration phase of the CLI pipelines, `K2Native`, the scripting host) calls it first.
+ * The environments call it only as a fallback for callers that create them directly, and then own the plugin disposables themselves.
  */
 fun CompilerConfiguration.registerCompilerPluginExtensions(parentDisposable: Disposable): CompilerPluginRegistrar.ExtensionStorage? {
     val extensionStorage = extensionsStorage ?: return null
