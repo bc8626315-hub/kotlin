@@ -57,8 +57,6 @@ import org.jetbrains.kotlin.scripting.compiler.plugin.FirScriptingCompilerExtens
 import org.jetbrains.kotlin.scripting.compiler.plugin.fir.FirScriptCompilationComponent
 import java.io.File
 import kotlin.script.experimental.host.ScriptingHostConfiguration
-import org.jetbrains.kotlin.scripting.resolve.KtFileScriptSource
-import org.jetbrains.kotlin.syntax.PsiParseTreeKind
 
 @OptIn(SessionConfiguration::class, PrivateSessionConstructor::class)
 internal fun createScriptingAdditionalLibrariesSession(
@@ -124,6 +122,8 @@ internal fun createScriptingAdditionalLibrariesSession(
  * and it must be converted by the matching raw FIR builder, see [convertToFirViaSessionParseTree].
  * The only exception is a script that isn't backed by PSI (e.g., a script imported by another one) in a PSI-based [contextSession]
  * (the Analysis API): there is no PSI to convert, so the session is created for [DEFAULT_PARSE_TREE_KIND], which is never the PSI one.
+ * Whether the parse tree kind and the script are PSI-based is answered by the [ScriptPsiSupport] hook, implemented in the
+ * PSI module; without it nothing is PSI-based, and the kind of the [contextSession] is taken as is.
  */
 @OptIn(SessionConfiguration::class, PrivateSessionConstructor::class)
 internal fun createScriptAnnotationResolutionSession(
@@ -131,8 +131,12 @@ internal fun createScriptAnnotationResolutionSession(
     hostConfiguration: ScriptingHostConfiguration,
     script: SourceCode,
 ): FirSession {
-    val parseTreeKind = contextSession.parseTreeKind.takeIf { it !is PsiParseTreeKind || script is KtFileScriptSource }
-        ?: DEFAULT_PARSE_TREE_KIND
+    val parseTreeKind =
+        if (ScriptPsiSupport.instance?.isSupportedAnnotationSessionParseTreeKind(contextSession.parseTreeKind, script) == false) {
+            DEFAULT_PARSE_TREE_KIND
+        } else {
+            contextSession.parseTreeKind
+        }
     val configuration = CompilerConfiguration.create(parseTreeKind = parseTreeKind).apply {
         languageVersionSettings = contextSession.languageVersionSettings
         scriptingHostConfiguration = hostConfiguration
@@ -188,7 +192,7 @@ internal fun createScriptAnnotationResolutionSession(
     }
 }
 
-internal object NoJavaModulesResolver : JavaModuleResolver {
+object NoJavaModulesResolver : JavaModuleResolver {
     override fun checkAccessibility(
         fileFromOurModule: VirtualFile?, referencedFile: VirtualFile, referencedPackage: FqName?,
     ): JavaModuleResolver.AccessError? = null

@@ -17,11 +17,8 @@ import kotlin.script.experimental.api.ScriptCompilationConfiguration
 import kotlin.script.experimental.api.SourceCode
 import kotlin.script.experimental.api.valueOrNull
 
-@RequiresOptIn(
-    message = "For K2 use scripting host configuration based helpers (e.g. getRefinedCompilationConfiguration)",
-    level = RequiresOptIn.Level.WARNING
-)
-annotation class K1SpecificScriptingServiceAccessor
+// The K1SpecificScriptingServiceAccessor opt-in annotation is located in kotlin-scripting-compiler-impl (same
+// package), together with the rest of the generic script definitions code.
 
 // TODO: deprecate/optin in favor of K2 infrastructure (ScriptRefinedCompilationConfigurationCache for this one)
 open class ScriptConfigurationsProvider(

@@ -16,7 +16,6 @@ import org.jetbrains.kotlin.scripting.compiler.plugin.fir.scriptCompilationCompo
 import org.jetbrains.kotlin.scripting.compiler.plugin.impl.createScriptAnnotationResolutionSession
 import org.jetbrains.kotlin.scripting.compiler.plugin.impl.refineAllWithFirAnnotationSession
 import org.jetbrains.kotlin.scripting.configuration.ScriptingConfigurationKeys
-import org.jetbrains.kotlin.scripting.definitions.ScriptConfigurationsProvider
 import org.jetbrains.kotlin.scripting.definitions.ScriptDefinition
 import org.jetbrains.kotlin.scripting.definitions.ScriptDefinitionProvider
 import kotlin.script.experimental.api.*
@@ -110,7 +109,6 @@ class FirScriptDefinitionProviderService(
             @Suppress("DEPRECATION") //KT-82551
             definitionSources: List<org.jetbrains.kotlin.scripting.definitions.ScriptDefinitionsSource>,
             definitionProvider: ScriptDefinitionProvider? = null,
-            @Suppress("unused") configurationProvider: ScriptConfigurationsProvider? = null,
         ): Factory = getFactory {
             defaultJvmScriptingHostConfiguration.with {
                 val scriptDefinitionProvider = definitionProvider
